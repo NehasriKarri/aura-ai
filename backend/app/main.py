@@ -1,26 +1,22 @@
-"""
-AURA - Adaptive User Reasoning Assistant
-
-Version: 0.1.0
-Author: Radha
-"""
-
-APP_NAME = "AURA"
-VERSION = "0.1.0"
-MISSION = "Reduce cognitive load, not increase it."
-
-
-def startup():
-    print("=" * 50)
-    print(f"Welcome to {APP_NAME}")
-    print(f"Version : {VERSION}")
-    print()
-    print(MISSION)
-    print("=" * 50)
+from app.aura import Aura
 
 
 def main():
-    startup()
+
+    aura = Aura()
+
+    while True:
+
+        print("\n==============================")
+        print("AURA v0.1")
+        print("==============================")
+
+        user = input("You: ")
+
+        if user.lower() == "exit":
+            break
+
+        aura.process(user)
 
 
 if __name__ == "__main__":
