@@ -3,11 +3,17 @@ AURA Core Application
 
 This file connects the Cortex,
 Registry,
+Memory Engine,
+Intent Extractor,
 and AI Provider together.
 """
 
 from core.cortex import Cortex
 from core.registry import ModuleRegistry
+from core.intent_extractor import IntentExtractor
+
+from memory.memory_engine import MemoryEngine
+
 from providers.mock_provider import MockProvider
 
 
@@ -21,12 +27,35 @@ class Aura:
 
         self.provider = MockProvider()
 
+        self.memory = MemoryEngine()
+
+        self.intent_extractor = IntentExtractor()
+
     def process(self, request):
 
         decision = self.cortex.analyze_request(request)
 
         print("\n========== CORTEX ==========")
         print(decision)
+
+        # Handle memory requests
+        if decision["intent"] == "store_memory":
+
+            fact = self.intent_extractor.extract_memory_fact(request)
+
+            if fact:
+
+                self.memory.remember_fact(
+                    fact["key"],
+                    fact["value"]
+                )
+
+                print("\n========== AURA ==========")
+                print(
+                    f"I'll remember that your {fact['key'].replace('_', ' ')} is {fact['value']}."
+                )
+
+                return
 
         print("\n========== AI ==========")
 
