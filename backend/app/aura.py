@@ -1,11 +1,12 @@
 """
 AURA Core Application
 
-This file connects the Cortex,
+Connects the Conversation Layer,
+Understanding Engine,
+Cortex,
+Memory,
 Registry,
-Memory Engine,
-Intent Extractor,
-and AI Provider together.
+and AI Provider.
 """
 
 from core.cortex import Cortex
@@ -15,6 +16,8 @@ from core.intent_extractor import IntentExtractor
 from memory.memory_engine import MemoryEngine
 
 from providers.mock_provider import MockProvider
+
+from understanding.understanding_engine import UnderstandingEngine
 
 
 class Aura:
@@ -31,14 +34,26 @@ class Aura:
 
         self.intent_extractor = IntentExtractor()
 
+        self.understanding = UnderstandingEngine()
+
     def process(self, request):
+
+        # Every message first passes through the
+        # Understanding Engine.
+        understanding = self.understanding.analyze(request)
+
+        print("\n========== UNDERSTANDING ==========")
+        print(understanding)
 
         decision = self.cortex.analyze_request(request)
 
         print("\n========== CORTEX ==========")
         print(decision)
 
+        # ----------------------------
         # Store Memory
+        # ----------------------------
+
         if decision["intent"] == "store_memory":
 
             fact = self.intent_extractor.extract_memory_fact(request)
@@ -57,7 +72,10 @@ class Aura:
 
                 return
 
+        # ----------------------------
         # Recall Memory
+        # ----------------------------
+
         if decision["intent"] == "recall_memory":
 
             facts = self.memory.get_all_facts()
@@ -80,7 +98,9 @@ class Aura:
 
             return
 
+        # ----------------------------
         # Default AI
+        # ----------------------------
 
         print("\n========== AI ==========")
 
