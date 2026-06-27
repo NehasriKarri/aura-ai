@@ -38,7 +38,7 @@ class Aura:
         print("\n========== CORTEX ==========")
         print(decision)
 
-        # Handle memory requests
+        # Store Memory
         if decision["intent"] == "store_memory":
 
             fact = self.intent_extractor.extract_memory_fact(request)
@@ -56,6 +56,31 @@ class Aura:
                 )
 
                 return
+
+        # Recall Memory
+        if decision["intent"] == "recall_memory":
+
+            facts = self.memory.get_all_facts()
+
+            print("\n========== AURA ==========\n")
+
+            if not facts:
+
+                print("I don't remember anything yet.")
+
+            else:
+
+                print("Here's what I currently remember:\n")
+
+                for key, value in facts.items():
+
+                    print(
+                        f"• {key.replace('_', ' ').title()}: {value}"
+                    )
+
+            return
+
+        # Default AI
 
         print("\n========== AI ==========")
 

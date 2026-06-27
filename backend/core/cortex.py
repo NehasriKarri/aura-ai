@@ -1,45 +1,76 @@
 """
-Cortex Module
+AURA Cortex
 
-The Cortex is AURA's decision-making center.
-It does not directly perform every task.
-Instead, it understands the user's request and decides which part of AURA should handle it.
+The Cortex decides which module should handle
+the user's request.
 """
 
 
 class Cortex:
-    def __init__(self):
-        self.name = "Cortex"
 
-    def analyze_request(self, user_input: str) -> dict:
-        """
-        Analyze the user's request and decide which AURA module should respond.
-        """
+    def analyze_request(self, request):
 
-        user_input_lower = user_input.lower()
+        text = request.lower()
 
-        if "remember" in user_input_lower:
-            module = "Memory Engine"
-            intent = "store_memory"
+        # Memory Recall (check FIRST)
+        if (
+            "what do you remember" in text
+            or "what do you know about me" in text
+        ):
 
-        elif "plan" in user_input_lower or "today" in user_input_lower:
-            module = "Navigator"
-            intent = "planning"
+            return {
+                "module": "Memory Engine",
+                "intent": "recall_memory",
+                "original_request": request
+            }
 
-        elif "idea" in user_input_lower or "design" in user_input_lower or "create" in user_input_lower:
-            module = "Muse"
-            intent = "creative_support"
+        # Store Memory
+        elif "remember" in text:
 
-        elif "email" in user_input_lower or "file" in user_input_lower or "open" in user_input_lower:
-            module = "Forge"
-            intent = "action_request"
+            return {
+                "module": "Memory Engine",
+                "intent": "store_memory",
+                "original_request": request
+            }
 
-        else:
-            module = "Cortex"
-            intent = "general_reasoning"
+        # Planning
+        elif "plan" in text:
 
+            return {
+                "module": "Navigator",
+                "intent": "planning",
+                "original_request": request
+            }
+
+        # Creativity
+        elif (
+            "design" in text
+            or "fashion" in text
+            or "idea" in text
+        ):
+
+            return {
+                "module": "Muse",
+                "intent": "creative_support",
+                "original_request": request
+            }
+
+        # Actions
+        elif (
+            "open" in text
+            or "send" in text
+            or "email" in text
+        ):
+
+            return {
+                "module": "Forge",
+                "intent": "action_request",
+                "original_request": request
+            }
+
+        # Default conversation
         return {
-            "module": module,
-            "intent": intent,
-            "original_request": user_input,
+            "module": "General AI",
+            "intent": "conversation",
+            "original_request": request
         }

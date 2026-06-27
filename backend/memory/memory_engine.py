@@ -56,11 +56,12 @@ class MemoryEngine:
 
         return memory["facts"].get(key)
 
-    def list_facts(self):
+    def get_all_facts(self):
         """
-        Return every stored fact.
+        Return all stored facts.
         """
 
         memory = self.load()
 
         return memory["facts"]
+   
