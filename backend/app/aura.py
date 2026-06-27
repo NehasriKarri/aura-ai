@@ -4,6 +4,7 @@ AURA Core Application
 Connects the Conversation Layer,
 Understanding Engine,
 Cortex,
+Skill Manager,
 Memory,
 Registry,
 and AI Provider.
@@ -18,6 +19,8 @@ from memory.memory_engine import MemoryEngine
 from providers.mock_provider import MockProvider
 
 from understanding.understanding_engine import UnderstandingEngine
+
+from skills.skill_manager import SkillManager
 
 
 class Aura:
@@ -36,19 +39,33 @@ class Aura:
 
         self.understanding = UnderstandingEngine()
 
+        self.skill_manager = SkillManager()
+
     def process(self, request):
 
-        # Every message first passes through the
-        # Understanding Engine.
+        # ----------------------------
+        # Understanding Engine
+        # ----------------------------
+
         understanding = self.understanding.analyze(request)
 
         print("\n========== UNDERSTANDING ==========")
         print(understanding)
 
+        # ----------------------------
+        # Cortex
+        # ----------------------------
+
         decision = self.cortex.analyze_request(request)
 
         print("\n========== CORTEX ==========")
         print(decision)
+
+        # ----------------------------
+        # Skill Manager
+        # ----------------------------
+
+        self.skill_manager.execute(decision)
 
         # ----------------------------
         # Store Memory

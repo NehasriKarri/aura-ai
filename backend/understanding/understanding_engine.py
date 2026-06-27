@@ -1,32 +1,27 @@
 """
 Understanding Engine
 
-The Understanding Engine is responsible for
-interpreting the user's message before it reaches
-other parts of AURA.
-
-For now, it simply packages the message.
-In future milestones, it will detect:
-
-- Intent
-- Emotion
-- Long-term importance
-- User state
-- Memory candidates
+Interprets every user message before
+it reaches the Cortex.
 """
+
+from understanding.rules import UnderstandingRules
 
 
 class UnderstandingEngine:
 
     def __init__(self):
-        pass
+
+        self.rules = UnderstandingRules()
 
     def analyze(self, message):
 
+        result = self.rules.classify(message)
+
         return {
             "original_message": message,
-            "intent": None,
-            "emotion": None,
-            "importance": None,
-            "should_remember": False
+            "intent": result["intent"],
+            "emotion": result["emotion"],
+            "importance": result["importance"],
+            "should_remember": result["should_remember"]
         }
