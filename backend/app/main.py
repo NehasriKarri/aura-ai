@@ -1,22 +1,11 @@
-from app.aura import Aura
+from conversation.conversation_manager import ConversationManager
 
 
 def main():
 
-    aura = Aura()
+    manager = ConversationManager()
 
-    while True:
-
-        print("\n==============================")
-        print("AURA v0.1")
-        print("==============================")
-
-        user = input("You: ")
-
-        if user.lower() == "exit":
-            break
-
-        aura.process(user)
+    manager.start()
 
 
 if __name__ == "__main__":
