@@ -3,6 +3,7 @@ AURA Core Application
 
 Connects the Conversation Layer,
 Understanding Engine,
+Reasoning Engine,
 Cortex,
 Skill Manager,
 Memory,
@@ -19,6 +20,7 @@ from memory.memory_engine import MemoryEngine
 from providers.mock_provider import MockProvider
 
 from understanding.understanding_engine import UnderstandingEngine
+from thinking.thinking_engine import ReasoningEngine
 
 from skills.skill_manager import SkillManager
 
@@ -39,18 +41,29 @@ class Aura:
 
         self.understanding = UnderstandingEngine()
 
+        self.reasoning = ReasoningEngine()
+
         self.skill_manager = SkillManager()
 
     def process(self, request):
 
         # ----------------------------
-        # Understanding Engine
+        # Understanding
         # ----------------------------
 
         understanding = self.understanding.analyze(request)
 
         print("\n========== UNDERSTANDING ==========")
         print(understanding)
+
+        # ----------------------------
+        # Reasoning
+        # ----------------------------
+
+        reasoning = self.reasoning.reason(understanding)
+
+        print("\n========== REASONING ==========")
+        print(reasoning)
 
         # ----------------------------
         # Cortex
@@ -83,6 +96,7 @@ class Aura:
                 )
 
                 print("\n========== AURA ==========")
+
                 print(
                     f"I'll remember that your {fact['key'].replace('_', ' ')} is {fact['value']}."
                 )
