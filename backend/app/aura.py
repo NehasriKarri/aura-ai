@@ -5,6 +5,7 @@ Connects the Conversation Layer,
 Understanding Engine,
 Reasoning Engine,
 Personal Cognitive Model,
+Context Manager,
 Cortex,
 Skill Manager,
 Memory,
@@ -26,6 +27,8 @@ from thinking.thinking_engine import ReasoningEngine
 
 from skills.skill_manager import SkillManager
 
+from conversation.context_manager import ContextManager
+
 
 class Aura:
 
@@ -33,10 +36,13 @@ class Aura:
 
         self.cortex = Cortex()
         self.registry = ModuleRegistry()
+
         self.provider = MockProvider()
 
         self.memory = MemoryEngine()
         self.pcm = PersonalCognitiveModel()
+
+        self.context = ContextManager()
 
         self.intent_extractor = IntentExtractor()
 
@@ -46,6 +52,12 @@ class Aura:
         self.skill_manager = SkillManager()
 
     def process(self, request):
+
+        # ----------------------------
+        # Save User Message
+        # ----------------------------
+
+        self.context.add_message("user", request)
 
         # ----------------------------
         # Understanding
@@ -99,13 +111,19 @@ class Aura:
 
                 self.pcm.learn_from_memory(facts)
 
+                response = (
+                    f"I'll remember that your "
+                    f"{fact['key'].replace('_', ' ')} "
+                    f"is {fact['value']}."
+                )
+
+                self.context.add_message("assistant", response)
+
                 print("\n========== PCM ==========")
                 print(self.pcm.snapshot())
 
                 print("\n========== AURA ==========")
-                print(
-                    f"I'll remember that your {fact['key'].replace('_', ' ')} is {fact['value']}."
-                )
+                print(response)
 
                 return
 
@@ -122,15 +140,19 @@ class Aura:
             print("\n========== PCM ==========")
             print(self.pcm.snapshot())
 
+            response = "Here's what I currently remember:"
+
+            self.context.add_message("assistant", response)
+
             print("\n========== AURA ==========\n")
+            print(response)
+            print()
 
             if not facts:
 
                 print("I don't remember anything yet.")
 
             else:
-
-                print("Here's what I currently remember:\n")
 
                 for key, value in facts.items():
 
@@ -144,8 +166,9 @@ class Aura:
         # Default AI
         # ----------------------------
 
-        print("\n========== AI ==========")
-
         response = self.provider.generate(request)
 
+        self.context.add_message("assistant", response)
+
+        print("\n========== AI ==========")
         print(response)
