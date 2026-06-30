@@ -1,13 +1,7 @@
 """
 Understanding Rules
 
-These are the first reasoning rules used by AURA.
-
-The goal is NOT to be perfect.
-
-The goal is to give AURA a simple,
-predictable way to understand
-different kinds of messages.
+The first reasoning rules for AURA.
 """
 
 
@@ -15,7 +9,7 @@ class UnderstandingRules:
 
     def classify(self, message):
 
-        text = message.lower()
+        text = message.lower().strip()
 
         result = {
             "intent": "conversation",
@@ -25,26 +19,28 @@ class UnderstandingRules:
         }
 
         # -------------------------
-        # Memory
-        # -------------------------
-
-        if "remember" in text:
-
-            result["intent"] = "store_memory"
-            result["importance"] = "high"
-            result["should_remember"] = True
-
-        # -------------------------
         # Memory Recall
+        # (Most specific first)
         # -------------------------
 
-        elif (
+        if (
             "what do you remember" in text
             or "what do you know about me" in text
+            or "remember about me" in text
         ):
 
             result["intent"] = "recall_memory"
             result["importance"] = "high"
+
+        # -------------------------
+        # Store Memory
+        # -------------------------
+
+        elif text.startswith("remember "):
+
+            result["intent"] = "store_memory"
+            result["importance"] = "high"
+            result["should_remember"] = True
 
         # -------------------------
         # Planning
@@ -67,7 +63,7 @@ class UnderstandingRules:
             result["intent"] = "creative"
 
         # -------------------------
-        # Action
+        # Actions
         # -------------------------
 
         elif (
@@ -79,4 +75,3 @@ class UnderstandingRules:
             result["intent"] = "action"
 
         return result
-    

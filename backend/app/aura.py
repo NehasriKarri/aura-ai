@@ -4,6 +4,7 @@ AURA Core Application
 Connects the Conversation Layer,
 Understanding Engine,
 Reasoning Engine,
+Personal Cognitive Model,
 Cortex,
 Skill Manager,
 Memory,
@@ -16,6 +17,7 @@ from core.registry import ModuleRegistry
 from core.intent_extractor import IntentExtractor
 
 from memory.memory_engine import MemoryEngine
+from pcm.personal_cognitive_model import PersonalCognitiveModel
 
 from providers.mock_provider import MockProvider
 
@@ -30,17 +32,15 @@ class Aura:
     def __init__(self):
 
         self.cortex = Cortex()
-
         self.registry = ModuleRegistry()
-
         self.provider = MockProvider()
 
         self.memory = MemoryEngine()
+        self.pcm = PersonalCognitiveModel()
 
         self.intent_extractor = IntentExtractor()
 
         self.understanding = UnderstandingEngine()
-
         self.reasoning = ReasoningEngine()
 
         self.skill_manager = SkillManager()
@@ -69,7 +69,7 @@ class Aura:
         # Cortex
         # ----------------------------
 
-        decision = self.cortex.analyze_request(request)
+        decision = self.cortex.decide(understanding)
 
         print("\n========== CORTEX ==========")
         print(decision)
@@ -95,8 +95,14 @@ class Aura:
                     fact["value"]
                 )
 
-                print("\n========== AURA ==========")
+                facts = self.memory.get_all_facts()
 
+                self.pcm.learn_from_memory(facts)
+
+                print("\n========== PCM ==========")
+                print(self.pcm.snapshot())
+
+                print("\n========== AURA ==========")
                 print(
                     f"I'll remember that your {fact['key'].replace('_', ' ')} is {fact['value']}."
                 )
@@ -110,6 +116,11 @@ class Aura:
         if decision["intent"] == "recall_memory":
 
             facts = self.memory.get_all_facts()
+
+            self.pcm.learn_from_memory(facts)
+
+            print("\n========== PCM ==========")
+            print(self.pcm.snapshot())
 
             print("\n========== AURA ==========\n")
 
