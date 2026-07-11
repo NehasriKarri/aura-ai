@@ -20,7 +20,7 @@ from core.intent_extractor import IntentExtractor
 from memory.memory_engine import MemoryEngine
 from pcm.personal_cognitive_model import PersonalCognitiveModel
 
-from providers.mock_provider import MockProvider
+from providers.gemini_provider import GeminiProvider
 
 from understanding.understanding_engine import UnderstandingEngine
 from thinking.thinking_engine import ReasoningEngine
@@ -37,18 +37,20 @@ class Aura:
         self.cortex = Cortex()
         self.registry = ModuleRegistry()
 
-        self.provider = MockProvider()
+        # AI Provider
+        self.provider = GeminiProvider()
 
+        # Memory
         self.memory = MemoryEngine()
         self.pcm = PersonalCognitiveModel()
-
         self.context = ContextManager()
 
+        # NLP
         self.intent_extractor = IntentExtractor()
-
         self.understanding = UnderstandingEngine()
         self.reasoning = ReasoningEngine()
 
+        # Skills
         self.skill_manager = SkillManager()
 
     def process(self, request):
@@ -67,6 +69,37 @@ class Aura:
 
         print("\n========== UNDERSTANDING ==========")
         print(understanding)
+
+        # ----------------------------
+        # Continue Conversation
+        # ----------------------------
+
+        if understanding["intent"] == "continue_context":
+
+            history = self.context.get_history()
+
+            print("\n========== CONTEXT ==========")
+
+            if len(history) <= 1:
+
+                response = (
+                    "There isn't enough conversation to continue yet."
+                )
+
+            else:
+
+                previous = history[-2]
+
+                response = (
+                    "Continuing from your previous message:\n\n"
+                    f"{previous['content']}"
+                )
+
+            self.context.add_message("assistant", response)
+
+            print(response)
+
+            return
 
         # ----------------------------
         # Reasoning
@@ -163,10 +196,23 @@ class Aura:
             return
 
         # ----------------------------
-        # Default AI
+        # Gemini Chat
         # ----------------------------
 
-        response = self.provider.generate(request)
+        messages = self.context.get_history()
+
+        response = self.provider.chat(
+            messages=messages,
+            system_prompt="""
+You are AURA.
+
+You are an intelligent, warm, supportive personal AI assistant.
+
+Remember the recent conversation and answer naturally.
+
+Never mention that you are Gemini.
+"""
+        )
 
         self.context.add_message("assistant", response)
 

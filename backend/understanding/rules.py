@@ -19,11 +19,19 @@ class UnderstandingRules:
         }
 
         # -------------------------
-        # Memory Recall
-        # (Most specific first)
+        # Continue Current Context
         # -------------------------
 
-        if (
+        if text in ["continue", "continue.", "let's continue", "lets continue"]:
+
+            result["intent"] = "continue_context"
+            result["importance"] = "medium"
+
+        # -------------------------
+        # Memory Recall
+        # -------------------------
+
+        elif (
             "what do you remember" in text
             or "what do you know about me" in text
             or "remember about me" in text
