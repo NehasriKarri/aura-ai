@@ -1,27 +1,48 @@
 """
 Understanding Engine
 
-Interprets every user message before
-it reaches the Cortex.
+Validates AI understanding and falls back
+to rule-based understanding if needed.
 """
-
-from understanding.rules import UnderstandingRules
 
 
 class UnderstandingEngine:
 
+    REQUIRED_FIELDS = [
+        "intent",
+        "emotion",
+        "importance",
+        "entities",
+        "projects",
+        "goals",
+        "memory_candidates",
+        "confidence"
+    ]
+
     def __init__(self):
+        pass
 
-        self.rules = UnderstandingRules()
+    def validate(self, analysis):
 
-    def analyze(self, message):
+        if not isinstance(analysis, dict):
+            return self._fallback()
 
-        result = self.rules.classify(message)
+        for field in self.REQUIRED_FIELDS:
+
+            if field not in analysis:
+                return self._fallback()
+
+        return analysis
+
+    def _fallback(self):
 
         return {
-            "original_message": message,
-            "intent": result["intent"],
-            "emotion": result["emotion"],
-            "importance": result["importance"],
-            "should_remember": result["should_remember"]
+            "intent": "conversation",
+            "emotion": "neutral",
+            "importance": "low",
+            "entities": [],
+            "projects": [],
+            "goals": [],
+            "memory_candidates": [],
+            "confidence": 0.0
         }

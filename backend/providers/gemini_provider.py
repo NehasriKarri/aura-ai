@@ -35,7 +35,6 @@ class GeminiProvider(AIProvider):
         formatted_messages = []
 
         for message in messages:
-
             role = message.get("role", "user").upper()
             content = message.get("content", "")
 
@@ -48,11 +47,6 @@ class GeminiProvider(AIProvider):
     def chat(self, messages, system_prompt=""):
 
         conversation = self._format_messages(messages)
-
-        print("\n========== GEMINI ==========")
-        print("Model:", self.model)
-        print("Conversation:")
-        print(conversation)
 
         response = self.client.models.generate_content(
             model=self.model,
@@ -81,13 +75,52 @@ class GeminiProvider(AIProvider):
         conversation = self._format_messages(messages)
 
         prompt = f"""
+Analyze the conversation for AURA.
+
 Task:
 {task}
 
 Conversation:
 {conversation}
 
-Return ONLY valid JSON.
+Return one JSON object with exactly these fields:
+
+{{
+  "intent": "conversation",
+  "emotion": "neutral",
+  "importance": "low",
+  "entities": [],
+  "projects": [],
+  "goals": [],
+  "memory_candidates": [],
+  "confidence": 0.0
+}}
+
+Allowed intent values:
+- conversation
+- planning
+- creative
+- action
+- store_memory
+- recall_memory
+- continue_context
+
+Allowed importance values:
+- low
+- medium
+- high
+
+Each memory candidate must use this format:
+
+{{
+  "type": "fact | preference | interest | goal | project",
+  "key": "short_machine_readable_key",
+  "value": "the learned value",
+  "confidence": 0.0
+}}
+
+Return valid JSON only.
+Do not include Markdown or explanations.
 """
 
         response = self.client.models.generate_content(
@@ -95,7 +128,8 @@ Return ONLY valid JSON.
             contents=prompt,
             config=types.GenerateContentConfig(
                 system_instruction=(
-                    "You are AURA's structured analysis system."
+                    "You are AURA's structured language "
+                    "understanding system."
                 ),
                 response_mime_type="application/json"
             )

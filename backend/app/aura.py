@@ -13,21 +13,16 @@ Registry,
 and AI Provider.
 """
 
+from conversation.context_manager import ContextManager
 from core.cortex import Cortex
-from core.registry import ModuleRegistry
 from core.intent_extractor import IntentExtractor
-
+from core.registry import ModuleRegistry
 from memory.memory_engine import MemoryEngine
 from pcm.personal_cognitive_model import PersonalCognitiveModel
-
-from providers.gemini_provider import GeminiProvider
-
-from understanding.understanding_engine import UnderstandingEngine
-from thinking.thinking_engine import ReasoningEngine
-
+from ai.ai_manager import AIManager
 from skills.skill_manager import SkillManager
-
-from conversation.context_manager import ContextManager
+from thinking.thinking_engine import ReasoningEngine
+from understanding.understanding_engine import UnderstandingEngine
 
 
 class Aura:
@@ -37,20 +32,16 @@ class Aura:
         self.cortex = Cortex()
         self.registry = ModuleRegistry()
 
-        # AI Provider
-        self.provider = GeminiProvider()
+        self.ai = AIManager()
 
-        # Memory
         self.memory = MemoryEngine()
         self.pcm = PersonalCognitiveModel()
         self.context = ContextManager()
 
-        # NLP
         self.intent_extractor = IntentExtractor()
         self.understanding = UnderstandingEngine()
         self.reasoning = ReasoningEngine()
 
-        # Skills
         self.skill_manager = SkillManager()
 
     def process(self, request):
@@ -62,10 +53,35 @@ class Aura:
         self.context.add_message("user", request)
 
         # ----------------------------
-        # Understanding
+        # AI Understanding
         # ----------------------------
 
-        understanding = self.understanding.analyze(request)
+        messages = self.context.get_history()
+
+        try:
+
+            analysis = self.ai.analyze(
+                messages=messages,
+                task=(
+                    "Understand the user's latest message. "
+                    "Identify intent, emotion, importance, "
+                    "entities, projects, goals, memory candidates, "
+                    "and overall confidence."
+                )
+            )
+
+            understanding = self.understanding.validate(
+                analysis
+            )
+
+        except Exception as error:
+
+            print("\n========== UNDERSTANDING ERROR ==========")
+            print(error)
+
+            understanding = self.understanding.validate(
+                {}
+            )
 
         print("\n========== UNDERSTANDING ==========")
         print(understanding)
@@ -83,7 +99,8 @@ class Aura:
             if len(history) <= 1:
 
                 response = (
-                    "There isn't enough conversation to continue yet."
+                    "There isn't enough conversation "
+                    "to continue yet."
                 )
 
             else:
@@ -95,7 +112,10 @@ class Aura:
                     f"{previous['content']}"
                 )
 
-            self.context.add_message("assistant", response)
+            self.context.add_message(
+                "assistant",
+                response
+            )
 
             print(response)
 
@@ -105,7 +125,9 @@ class Aura:
         # Reasoning
         # ----------------------------
 
-        reasoning = self.reasoning.reason(understanding)
+        reasoning = self.reasoning.reason(
+            understanding
+        )
 
         print("\n========== REASONING ==========")
         print(reasoning)
@@ -114,7 +136,9 @@ class Aura:
         # Cortex
         # ----------------------------
 
-        decision = self.cortex.decide(understanding)
+        decision = self.cortex.decide(
+            understanding
+        )
 
         print("\n========== CORTEX ==========")
         print(decision)
@@ -123,7 +147,9 @@ class Aura:
         # Skill Manager
         # ----------------------------
 
-        self.skill_manager.execute(decision)
+        self.skill_manager.execute(
+            decision
+        )
 
         # ----------------------------
         # Store Memory
@@ -131,7 +157,9 @@ class Aura:
 
         if decision["intent"] == "store_memory":
 
-            fact = self.intent_extractor.extract_memory_fact(request)
+            fact = self.intent_extractor.extract_memory_fact(
+                request
+            )
 
             if fact:
 
@@ -142,7 +170,9 @@ class Aura:
 
                 facts = self.memory.get_all_facts()
 
-                self.pcm.learn_from_memory(facts)
+                self.pcm.learn_from_memory(
+                    facts
+                )
 
                 response = (
                     f"I'll remember that your "
@@ -150,7 +180,10 @@ class Aura:
                     f"is {fact['value']}."
                 )
 
-                self.context.add_message("assistant", response)
+                self.context.add_message(
+                    "assistant",
+                    response
+                )
 
                 print("\n========== PCM ==========")
                 print(self.pcm.snapshot())
@@ -168,14 +201,21 @@ class Aura:
 
             facts = self.memory.get_all_facts()
 
-            self.pcm.learn_from_memory(facts)
+            self.pcm.learn_from_memory(
+                facts
+            )
 
             print("\n========== PCM ==========")
             print(self.pcm.snapshot())
 
-            response = "Here's what I currently remember:"
+            response = (
+                "Here's what I currently remember:"
+            )
 
-            self.context.add_message("assistant", response)
+            self.context.add_message(
+                "assistant",
+                response
+            )
 
             print("\n========== AURA ==========\n")
             print(response)
@@ -183,38 +223,47 @@ class Aura:
 
             if not facts:
 
-                print("I don't remember anything yet.")
+                print(
+                    "I don't remember anything yet."
+                )
 
             else:
 
                 for key, value in facts.items():
 
                     print(
-                        f"• {key.replace('_', ' ').title()}: {value}"
+                        f"• "
+                        f"{key.replace('_', ' ').title()}: "
+                        f"{value}"
                     )
 
             return
 
         # ----------------------------
-        # Gemini Chat
+        # AI Chat
         # ----------------------------
 
         messages = self.context.get_history()
 
-        response = self.provider.chat(
+        response = self.ai.chat(
             messages=messages,
             system_prompt="""
 You are AURA.
 
 You are an intelligent, warm, supportive personal AI assistant.
 
-Remember the recent conversation and answer naturally.
+Use the recent conversation naturally.
 
-Never mention that you are Gemini.
+Do not mention Gemini.
+
+Be helpful without overwhelming the user.
 """
         )
 
-        self.context.add_message("assistant", response)
+        self.context.add_message(
+            "assistant",
+            response
+        )
 
         print("\n========== AI ==========")
         print(response)
