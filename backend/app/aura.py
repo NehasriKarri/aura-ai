@@ -4,22 +4,24 @@ AURA Core Application
 Connects the Conversation Layer,
 Understanding Engine,
 Reasoning Engine,
+Learning Engine,
 Personal Cognitive Model,
 Context Manager,
 Cortex,
 Skill Manager,
 Memory,
 Registry,
-and AI Provider.
+and AI Manager.
 """
 
+from ai.ai_manager import AIManager
 from conversation.context_manager import ContextManager
 from core.cortex import Cortex
 from core.intent_extractor import IntentExtractor
 from core.registry import ModuleRegistry
+from learning.learning_engine import LearningEngine
 from memory.memory_engine import MemoryEngine
 from pcm.personal_cognitive_model import PersonalCognitiveModel
-from ai.ai_manager import AIManager
 from skills.skill_manager import SkillManager
 from thinking.thinking_engine import ReasoningEngine
 from understanding.understanding_engine import UnderstandingEngine
@@ -36,6 +38,12 @@ class Aura:
 
         self.memory = MemoryEngine()
         self.pcm = PersonalCognitiveModel()
+
+        self.learning = LearningEngine(
+            self.memory,
+            self.pcm
+        )
+
         self.context = ContextManager()
 
         self.intent_extractor = IntentExtractor()
@@ -50,41 +58,55 @@ class Aura:
         # Save User Message
         # ----------------------------
 
-        self.context.add_message("user", request)
+        self.context.add_message(
+            "user",
+            request
+        )
+
+        messages = self.context.get_history()
 
         # ----------------------------
         # AI Understanding
         # ----------------------------
 
-        messages = self.context.get_history()
-
-        try:
-
-            analysis = self.ai.analyze(
-                messages=messages,
-                task=(
-                    "Understand the user's latest message. "
-                    "Identify intent, emotion, importance, "
-                    "entities, projects, goals, memory candidates, "
-                    "and overall confidence."
-                )
+        analysis = self.ai.analyze(
+            messages=messages,
+            task=(
+                "Understand the user's latest message. "
+                "Identify intent, emotion, importance, "
+                "entities, projects, goals, memory candidates, "
+                "and overall confidence."
             )
+        )
 
-            understanding = self.understanding.validate(
-                analysis
-            )
-
-        except Exception as error:
-
-            print("\n========== UNDERSTANDING ERROR ==========")
-            print(error)
-
-            understanding = self.understanding.validate(
-                {}
-            )
+        understanding = self.understanding.validate(
+            analysis
+        )
 
         print("\n========== UNDERSTANDING ==========")
         print(understanding)
+
+        # ----------------------------
+        # Automatic Learning
+        # ----------------------------
+
+        learned = self.learning.learn(
+            understanding
+        )
+
+        if learned:
+
+            print("\n========== LEARNING ==========")
+
+            for item in learned:
+
+                print(
+                    f"Learned: "
+                    f"{item['key']} = {item['value']}"
+                )
+
+            print("\n========== PCM ==========")
+            print(self.pcm.snapshot())
 
         # ----------------------------
         # Continue Conversation
@@ -152,7 +174,7 @@ class Aura:
         )
 
         # ----------------------------
-        # Store Memory
+        # Explicit Memory Storage
         # ----------------------------
 
         if decision["intent"] == "store_memory":
@@ -257,6 +279,9 @@ Use the recent conversation naturally.
 Do not mention Gemini.
 
 Be helpful without overwhelming the user.
+
+Do not claim to remember information unless it exists in AURA's
+provided context or memory.
 """
         )
 

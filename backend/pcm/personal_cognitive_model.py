@@ -23,21 +23,142 @@ class PersonalCognitiveModel:
 
     def learn_from_memory(self, facts):
 
-        # Dream → Goals
-        if "dream" in facts:
+        for key, value in facts.items():
 
-            self.goals["dream"] = {
-                "value": facts["dream"],
-                "confidence": 1.0
-            }
+            normalized_key = key.lower().strip()
 
-        # Favorite Color → Preferences
-        if "favorite_color" in facts:
+            # ----------------------------
+            # Goals
+            # ----------------------------
 
-            self.preferences["favorite_color"] = {
-                "value": facts["favorite_color"],
-                "confidence": 1.0
-            }
+            if (
+                normalized_key == "dream"
+                or normalized_key.startswith("goal_")
+                or normalized_key.endswith("_goal")
+            ):
+
+                self.goals[normalized_key] = {
+                    "value": value,
+                    "confidence": 1.0
+                }
+
+            # ----------------------------
+            # Projects
+            # ----------------------------
+
+            elif (
+                normalized_key == "current_project"
+                or normalized_key.startswith("project_")
+            ):
+
+                self.projects[normalized_key] = {
+                    "value": value,
+                    "confidence": 1.0
+                }
+
+            # ----------------------------
+            # Interests
+            # ----------------------------
+
+            elif (
+                normalized_key == "favorite_genre"
+                or normalized_key.startswith("interest_")
+                or "genre" in normalized_key
+                or "book" in normalized_key
+            ):
+
+                self.interests[normalized_key] = {
+                    "value": value,
+                    "confidence": 1.0,
+                    "status": "active"
+                }
+
+            # ----------------------------
+            # Preferences
+            # ----------------------------
+
+            elif (
+                normalized_key.startswith("favorite_")
+                or normalized_key.startswith("preferred_")
+                or normalized_key.startswith("preference_")
+            ):
+
+                self.preferences[normalized_key] = {
+                    "value": value,
+                    "confidence": 1.0
+                }
+
+            # ----------------------------
+            # Skills
+            # ----------------------------
+
+            elif normalized_key.startswith("skill_"):
+
+                self.skills[normalized_key] = {
+                    "value": value,
+                    "confidence": 1.0
+                }
+
+            # ----------------------------
+            # Habits
+            # ----------------------------
+
+            elif normalized_key.startswith("habit_"):
+
+                self.habits[normalized_key] = {
+                    "value": value,
+                    "confidence": 1.0
+                }
+
+            # ----------------------------
+            # Current State
+            # ----------------------------
+
+            elif normalized_key.startswith("state_"):
+
+                self.current_state[normalized_key] = {
+                    "value": value,
+                    "confidence": 1.0
+                }
+
+            # ----------------------------
+            # Profile
+            # ----------------------------
+
+            elif normalized_key in {
+                "name",
+                "age",
+                "occupation",
+                "location",
+                "language"
+            }:
+
+                self.profile[normalized_key] = {
+                    "value": value,
+                    "confidence": 1.0
+                }
+
+            # ----------------------------
+            # Identity
+            # ----------------------------
+
+            elif normalized_key.startswith("identity_"):
+
+                self.identity[normalized_key] = {
+                    "value": value,
+                    "confidence": 1.0
+                }
+
+            # ----------------------------
+            # Growth
+            # ----------------------------
+
+            else:
+
+                self.growth[normalized_key] = {
+                    "value": value,
+                    "confidence": 1.0
+                }
 
     def snapshot(self):
 
