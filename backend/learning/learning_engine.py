@@ -139,8 +139,13 @@ class LearningEngine:
 
     def learn(
         self,
-        understanding
+        understanding,
+        *,
+        approved=False
     ):
+
+        if approved is not True:
+            return []
 
         learned = []
 

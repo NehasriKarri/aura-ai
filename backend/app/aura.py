@@ -411,8 +411,26 @@ class Aura:
         # Automatic Learning
         # --------------------------------------------------------
 
+        approved_candidates = []
+
+        for candidate in understanding.get("memory_candidates", []):
+
+            if not 0.90 <= candidate["confidence"] <= 1.0:
+                continue
+
+            print("\nAURA: Memory approval requested")
+            print("Key:", candidate["key"])
+            print("Value:", repr(candidate["value"]))
+            print("Operation:", candidate["operation"])
+
+            approval = input("Approve memory change? (y/n): ")
+
+            if approval.strip().lower() == "y":
+                approved_candidates.append(candidate)
+
         learned = self.learning.learn(
-            understanding
+            {"memory_candidates": approved_candidates},
+            approved=True
         )
 
         if learned:
@@ -528,126 +546,17 @@ class Aura:
         # Explicit Memory Storage
         # --------------------------------------------------------
 
-        if (
-            decision["intent"]
-            == "store_memory"
-        ):
+        if decision["intent"] == "store_memory":
 
-            # If Learning Engine already handled
-            # the memory candidate, do not save
-            # the same information a second time.
-
-            if learned:
-
-                response = (
-                    "I'll remember that."
-                )
-
-                self.context.add_message(
-                    "assistant",
-                    response
-                )
-
-                print(
-                    "\n========== AURA ==========\n"
-                )
-
-                print(response)
-
-                return
-
-            # Fallback for older/simple
-            # memory extraction.
-
-            fact = (
-                self.intent_extractor
-                .extract_memory_fact(
-                    request
-                )
+            response = (
+                "I've saved the approved memory changes."
+                if learned else
+                "No new memory changes were saved."
             )
 
-            if fact:
-
-                raw_key = fact.get(
-                    "key"
-                )
-
-                value = fact.get(
-                    "value"
-                )
-
-                if (
-                    raw_key
-                    and value is not None
-                ):
-
-                    key = (
-                        self.learning
-                        .normalize_key(
-                            raw_key
-                        )
-                    )
-
-                    mode = (
-                        self.learning
-                        .choose_mode(
-                            key,
-                            "auto"
-                        )
-                    )
-
-                    result = (
-                        self.memory.remember_fact(
-                            key,
-                            value,
-                            mode=mode
-                        )
-                    )
-
-                    facts = (
-                        self.memory.get_all_facts()
-                    )
-
-                    self.pcm.learn_from_memory(
-                        facts
-                    )
-
-                    status = result.get(
-                        "status"
-                    )
-
-                    if status == "duplicate":
-
-                        response = (
-                            "I already remember that."
-                        )
-
-                    else:
-
-                        response = (
-                            "I'll remember that."
-                        )
-
-                    self.context.add_message(
-                        "assistant",
-                        response
-                    )
-
-                    print(
-                        "\n========== PCM =========="
-                    )
-
-                    print(
-                        self.pcm.snapshot()
-                    )
-
-                    print(
-                        "\n========== AURA ==========\n"
-                    )
-
-                    print(response)
-
-                    return
+            self.context.add_message("assistant", response)
+            print(response)
+            return
 
         # --------------------------------------------------------
         # Recall Memory
