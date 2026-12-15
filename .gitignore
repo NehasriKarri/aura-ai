@@ -16,4 +16,8 @@ __pycache__/
 .env
 
 # Logs
-*.log
+*.log__pycache__/
+*.bak_*
+.env
+.venv/
+node_modules/

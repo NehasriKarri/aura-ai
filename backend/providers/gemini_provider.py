@@ -86,17 +86,19 @@ Conversation:
 Return one JSON object with exactly these fields:
 
 {{
-  "intent": "conversation",
-  "emotion": "neutral",
-  "importance": "low",
-  "entities": [],
-  "projects": [],
-  "goals": [],
-  "memory_candidates": [],
-  "confidence": 0.0
+    "intent": "conversation",
+    "emotion": "neutral",
+    "importance": "low",
+    "entities": [],
+    "projects": [],
+    "goals": [],
+    "memory_candidates": [],
+    "relevant_memory_keys": [],
+    "confidence": 0.0
 }}
 
 Allowed intent values:
+
 - conversation
 - planning
 - creative
@@ -105,7 +107,43 @@ Allowed intent values:
 - recall_memory
 - continue_context
 
+Intent classification rules:
+
+- Use "recall_memory" ONLY when the user explicitly wants AURA to retrieve,
+  state, list, or confirm something already remembered about them.
+
+- A question can use personal memory WITHOUT being a recall_memory request.
+
+- If the user asks for advice, recommendations, predictions, suggestions,
+  opinions, or personalized help, use "conversation" unless another
+  non-memory intent clearly fits.
+
+Examples:
+
+"What do you remember about me?"
+-> intent: "recall_memory"
+
+"What is my favorite genre?"
+-> intent: "recall_memory"
+
+"What kind of books would I probably enjoy?"
+-> intent: "conversation"
+-> relevant_memory_keys: ["favorite_genre"]
+
+"What should I read next?"
+-> intent: "conversation"
+-> relevant_memory_keys: ["favorite_genre"]
+
+"What color outfit would suit my style?"
+-> intent: "conversation"
+-> relevant_memory_keys: ["favorite_color"]
+
+Important:
+Relevant memory helps answer a request.
+It does NOT automatically make the intent "recall_memory".
+
 Allowed importance values:
+
 - low
 - medium
 - high
@@ -113,11 +151,36 @@ Allowed importance values:
 Each memory candidate must use this format:
 
 {{
-  "type": "fact | preference | interest | goal | project",
-  "key": "short_machine_readable_key",
-  "value": "the learned value",
-  "confidence": 0.0
+    "type": "fact | preference | interest | goal | project",
+    "key": "short_machine_readable_key",
+    "value": "the learned value",
+    "confidence": 0.0
 }}
+
+For relevant_memory_keys:
+
+- Return only memory keys that already appear in working memory.
+- Include stored facts that could help answer the latest message.
+- Use exact stored key names.
+- Do not invent memory keys.
+- Return an empty list when no memory is relevant.
+
+Example:
+
+If memory contains:
+
+{{
+    "favorite_genre": "fantasy books",
+    "favorite_color": "black"
+}}
+
+and the user asks:
+
+"What should I read next?"
+
+return:
+
+"relevant_memory_keys": ["favorite_genre"]
 
 Return valid JSON only.
 Do not include Markdown or explanations.
